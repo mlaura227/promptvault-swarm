@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptVault | Prompt Registry</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><div class="wrap top"><div><span class="eyebrow">AI ENGINEERING / PROMPT REGISTRY</span><h1>PromptVault<span>.</span></h1><p>Store, discover and reuse prompt templates.</p></div><div class="status" id="status" role="status">Checking API…</div></div></header>
+  <main class="wrap">
+    <section class="stats" aria-label="Registry statistics">
+      <div class="panel"><span>Total prompts</span><strong id="total">—</strong></div>
+      <div class="panel"><span>Categories in use</span><strong id="categories">—</strong></div>
+      <div class="panel"><span>Latest API instance</span><strong class="instance" id="instance">—</strong><button class="small secondary" id="probe" type="button">Probe instance</button></div>
+    </section>
+    <div class="layout">
+      <section class="panel create"><h2>New prompt</h2><p class="muted">Save a reusable template. Use demo data only.</p>
+        <form id="create-form">
+          <label for="name">Name</label><input id="name" name="name" required maxlength="100" placeholder="Python Code Reviewer">
+          <div class="fields"><div><label for="category">Category</label><select id="category" name="category"><option>Coding</option><option>Data Science</option><option>NLP</option><option>Agents</option><option>Other</option></select></div><div><label for="version">Version</label><input id="version" name="version" required maxlength="20" value="1.0"></div></div>
+          <label for="content">Prompt content</label><textarea id="content" name="content" required maxlength="5000" rows="8" placeholder="Act as an expert…"></textarea>
+          <button type="submit" id="save">Save prompt</button><p id="form-message" role="status" class="message"></p>
+        </form>
+      </section>
+      <section class="panel library"><div class="section-top"><div><h2>Prompt library</h2><p class="muted" id="count">Loading…</p></div><button id="refresh" class="secondary" type="button">Refresh</button></div>
+        <div class="fields filters"><div><label for="search">Search</label><input id="search" type="search" placeholder="Find a prompt"></div><div><label for="filter">Category</label><select id="filter"><option value="">All categories</option><option>Coding</option><option>Data Science</option><option>NLP</option><option>Agents</option><option>Other</option></select></div></div>
+        <p id="library-message" role="status" class="message"></p><div id="list"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">PromptVault · Docker Swarm demonstration · No model execution</footer>
+</body>
+</html>
