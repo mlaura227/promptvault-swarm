@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   frontend:
-    image: ghcr.io/mlaura227/promptvault-frontend:bc167a805ffb782efc4b078fac18f67bb760f7cb
+    image: ghcr.io/mlaura227/promptvault-frontend:147dd40a5841c96ebbc8b3bc8e63700e919d0e8d
     ports:
       - target: 80
         published: 18080
@@ -16,7 +16,7 @@ services:
         delay: 5s
 
   backend:
-    image: ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb
+    image: ghcr.io/mlaura227/promptvault-backend:147dd40a5841c96ebbc8b3bc8e63700e919d0e8d
     environment:
       DB_HOST: db
       DB_PORT: "5432"
@@ -87,3 +87,4 @@ secrets:
   db_password:
     external: true
     name: promptvault_db_password
+
