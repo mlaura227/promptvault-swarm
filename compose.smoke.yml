@@ -1,0 +1,32 @@
+# Local/CI integration test only; not the final Swarm stack.
+services:
+  frontend:
+    image: promptvault-frontend:0.1.0
+    ports:
+      - "127.0.0.1:${SMOKE_PORT:-18080}:80"
+    networks: [web]
+  backend:
+    image: promptvault-backend:0.1.0
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: promptvault
+      DB_USER: promptvault
+      DB_PASSWORD: ${SMOKE_DB_PASSWORD:?Set SMOKE_DB_PASSWORD}
+    networks: [web, data]
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: promptvault
+      POSTGRES_USER: promptvault
+      POSTGRES_PASSWORD: ${SMOKE_DB_PASSWORD:?Set SMOKE_DB_PASSWORD}
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - smoke_db:/var/lib/postgresql/data
+    networks: [data]
+networks:
+  web:
+  data:
+    internal: true
+volumes:
+  smoke_db:
