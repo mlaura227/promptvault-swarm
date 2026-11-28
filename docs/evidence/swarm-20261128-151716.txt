@@ -1,0 +1,315 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261128151716
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-swarm.ps1 -PublicUrl https://zealand-found-pressed-jewellery.trycloudflare.com
+Process ID: 18460
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+PromptVault Swarm infrastructure test suite (single node)
+ID                            HOSTNAME         STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+wqry1mp2muehntk1a52adlgg2 *   docker-desktop   Ready     Active         Leader           29.9.3
+ID             NAME                   MODE         REPLICAS   IMAGE                                                                             PORTS
+amrk6fycq7jx   promptvault_backend    replicated   2/2        ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb
+vvan9dhk448m   promptvault_db         replicated   1/1        postgres:17.6-alpine
+5a6i39w7p1fm   promptvault_frontend   replicated   1/1        ghcr.io/mlaura227/promptvault-frontend:bc167a805ffb782efc4b078fac18f67bb760f7cb   *:18080->80/tcp
+
+=== SW-01 Functional and topology ===
+Saved and retrieved prompt ID 2
+PASS: SW-01 Functional and topology
+
+=== SW-02 Network, volume and secret configuration ===
+web : overlay swarm false
+data : overlay swarm true
+promptvault_db_data local
+{"Condition":"any","Delay":5000000000,"MaxAttempts":0}
+PASS: SW-02 Network, volume and secret configuration
+
+=== SW-03 Scale backend 2 to 3 ===
+promptvault_backend scaled to 3
+overall progress: 0 out of 3 tasks
+1/3:
+2/3:
+3/3:
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 2 out of 3 tasks
+overall progress: 3 out of 3 tasks
+verify: Waiting 6 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Service promptvault_backend converged
+ID             NAME                   MODE         REPLICAS   IMAGE                                                                             PORTS
+amrk6fycq7jx   promptvault_backend    replicated   3/3        ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb
+vvan9dhk448m   promptvault_db         replicated   1/1        postgres:17.6-alpine
+5a6i39w7p1fm   promptvault_frontend   replicated   1/1        ghcr.io/mlaura227/promptvault-frontend:bc167a805ffb782efc4b078fac18f67bb760f7cb   *:18080->80/tcp
+ID             NAME                     IMAGE                                                                             NODE             DESIRED STATE   CURRENT STATE               ERROR     PORTS
+pmq7m3lm1awt   promptvault_backend.1    ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb    docker-desktop   Running         Running about an hour ago
+zkkxqijgx4nx   promptvault_backend.2    ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb    docker-desktop   Running         Running about an hour ago
+jpdth06ez81j   promptvault_backend.3    ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb    docker-desktop   Running         Running 5 seconds ago
+tkfp0h4wyitz   promptvault_db.1         postgres:17.6-alpine                                                              docker-desktop   Running         Running about an hour ago
+h77ktxwclzwb   promptvault_frontend.1   ghcr.io/mlaura227/promptvault-frontend:bc167a805ffb782efc4b078fac18f67bb760f7cb   docker-desktop   Running         Running about an hour ago
+PASS: SW-03 Scale backend 2 to 3
+
+=== SW-04 Load balancing ===
+
+Name         Count
+----         -----
+d8596aa8322c    10
+8f54e49ba757    10
+4e3e71bcceca    10
+
+
+PASS: SW-04 Load balancing
+
+=== SW-05 Automatic task replacement ===
+Stopping backend container d8596aa8322c
+d8596aa8322c
+Before: d8596aa8322c 8f54e49ba757 4e3e71bcceca
+After: 283e35b4e586 8f54e49ba757 4e3e71bcceca
+ID             NAME                        IMAGE                                                                            NODE             DESIRED STATE   CURRENT STATE               ERROR                         PORTS
+pmq7m3lm1awt   promptvault_backend.1       ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb   docker-desktop   Running         Running about an hour ago
+zkkxqijgx4nx   promptvault_backend.2       ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb   docker-desktop   Running         Running about an hour ago
+2lxg0n7pxbzi   promptvault_backend.3       ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb   docker-desktop   Running         Running 2 seconds ago
+jpdth06ez81j    \_ promptvault_backend.3   ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb   docker-desktop   Shutdown        Failed 12 seconds ago       "task: non-zero exit (137)"
+PASS: SW-05 Automatic task replacement
+
+=== SW-06 Database persistence ===
+promptvault_db
+overall progress: 0 out of 1 tasks
+1/1:
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 0 out of 1 tasks
+overall progress: 1 out of 1 tasks
+verify: Waiting 6 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 5 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 4 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 3 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 2 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Service promptvault_db converged
+Database container before: 26967a160e08; after: 5a9523e18ec0
+Prompt ID 2 survived database replacement
+ID             NAME                   IMAGE                  NODE             DESIRED STATE   CURRENT STATE             ERROR     PORTS
+8b9swkktyk6p   promptvault_db.1       postgres:17.6-alpine   docker-desktop   Running         Running 5 seconds ago
+tkfp0h4wyitz    \_ promptvault_db.1   postgres:17.6-alpine   docker-desktop   Shutdown        Shutdown 11 seconds ago
+PASS: SW-06 Database persistence
+
+=== SW-07 Public HTTPS access ===
+PS>TerminatingError(Invoke-WebRequest): "A távoli név nem oldható fel.: 'zealand-found-pressed-jewellery.trycloudflare.com'"
+>> TerminatingError(Invoke-WebRequest): "A távoli név nem oldható fel.: 'zealand-found-pressed-jewellery.trycloudflare.com'"
+FAIL: SW-07 Public HTTPS access : A távoli név nem oldható fel.: 'zealand-found-pressed-jewellery.trycloudflare.com'
+
+=== SW-08 Restore baseline ===
+promptvault_backend scaled to 2
+overall progress: 0 out of 2 tasks
+1/2:
+2/2:
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 6 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 5 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 5 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 5 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 5 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 4 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 4 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 4 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 4 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 4 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 3 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 3 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 3 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 3 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 3 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 2 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 2 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 2 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 2 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 1 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 1 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 1 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 1 seconds to verify that tasks are stable...
+1/2: task: non-zero exit (137)
+overall progress: 2 out of 2 tasks
+verify: Waiting 1 seconds to verify that tasks are stable...
+verify: Service promptvault_backend converged
+ID             NAME                   MODE         REPLICAS   IMAGE                                                                             PORTS
+amrk6fycq7jx   promptvault_backend    replicated   2/2        ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb
+vvan9dhk448m   promptvault_db         replicated   1/1        postgres:17.6-alpine
+5a6i39w7p1fm   promptvault_frontend   replicated   1/1        ghcr.io/mlaura227/promptvault-frontend:bc167a805ffb782efc4b078fac18f67bb760f7cb   *:18080->80/tcp
+PASS: SW-08 Restore baseline
+
+=== Summary ===
+
+Test                                           Result
+----                                           ------
+SW-01 Functional and topology                  PASS
+SW-02 Network, volume and secret configuration PASS
+SW-03 Scale backend 2 to 3                     PASS
+SW-04 Load balancing                           PASS
+SW-05 Automatic task replacement               PASS
+SW-06 Database persistence                     PASS
+SW-07 Public HTTPS access                      FAIL
+SW-08 Restore baseline                         PASS
+
+
+Failed: 1 | Evidence: C:\Users\mlaur\Projects\promptvault-swarm\docs\evidence\swarm-20261128-151716.txt
+**********************
+Windows PowerShell transcript end
+End time: 20261128151804
+**********************
