@@ -2,7 +2,7 @@ import socket
 from datetime import datetime
 from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.database import PromptRepository
@@ -36,6 +36,13 @@ def list_prompts(repo: PromptRepository = Depends(get_repository)):
 @app.post("/api/prompts", response_model=PromptRead, status_code=201)
 def create_prompt(prompt: PromptCreate, repo: PromptRepository = Depends(get_repository)):
     return repo.create(prompt)
+
+
+@app.delete("/api/prompts/{prompt_id}", status_code=204)
+def delete_prompt(prompt_id: int, repo: PromptRepository = Depends(get_repository)):
+    if not repo.delete(prompt_id):
+        raise HTTPException(status_code=404, detail="Prompt not found")
+    return Response(status_code=204)
 
 
 @app.get("/api/health")

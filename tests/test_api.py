@@ -16,14 +16,23 @@ PAYLOAD = {
 class FakeRepository:
     def __init__(self):
         self.rows = []
+        self.next_id = 1
 
     def list(self):
         return self.rows[::-1]
 
     def create(self, prompt):
-        row = dict(prompt.model_dump(), id=len(self.rows) + 1, created_at=datetime.now(UTC))
+        row = dict(prompt.model_dump(), id=self.next_id, created_at=datetime.now(UTC))
+        self.next_id += 1
         self.rows.append(row)
         return row
+
+    def delete(self, prompt_id):
+        for row in self.rows:
+            if row["id"] == prompt_id:
+                self.rows.remove(row)
+                return True
+        return False
 
     def ping(self):
         pass
@@ -81,3 +90,21 @@ def test_invalid_prompt(client, field, value):
 
 def test_instance(client):
     assert client.get("/api/instance").json()["instance"]
+
+
+def test_delete_prompt(client):
+    first = client.post("/api/prompts", json=PAYLOAD).json()
+    second = client.post("/api/prompts", json=PAYLOAD).json()
+    response = client.delete(f"/api/prompts/{first['id']}")
+    assert response.status_code == 204
+    assert response.content == b""
+    assert client.get("/api/prompts").json() == [second]
+    assert client.delete(f"/api/prompts/{first['id']}").status_code == 404
+
+
+def test_delete_missing(client):
+    assert client.delete("/api/prompts/99999").status_code == 404
+
+
+def test_delete_invalid_id(client):
+    assert client.delete("/api/prompts/not-an-id").status_code == 422
