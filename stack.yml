@@ -1,0 +1,89 @@
+version: "3.8"
+
+services:
+  frontend:
+    image: ghcr.io/mlaura227/promptvault-frontend:bc167a805ffb782efc4b078fac18f67bb760f7cb
+    ports:
+      - target: 80
+        published: 18080
+        protocol: tcp
+        mode: ingress
+    networks: [web]
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  backend:
+    image: ghcr.io/mlaura227/promptvault-backend:bc167a805ffb782efc4b078fac18f67bb760f7cb
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: promptvault
+      DB_USER: promptvault
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - source: db_password
+        target: db_password
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+    networks: [web, data]
+    deploy:
+      replicas: 2
+      endpoint_mode: vip
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: promptvault
+      POSTGRES_USER: promptvault
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - source: db_password
+        target: db_password
+    configs:
+      - source: db_init
+        target: /docker-entrypoint-initdb.d/init.sql
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "promptvault", "-d", "promptvault"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.labels.promptvault_db == true]
+      update_config:
+        order: stop-first
+      restart_policy:
+        condition: any
+        delay: 5s
+
+networks:
+  web:
+    driver: overlay
+  data:
+    driver: overlay
+    internal: true
+
+volumes:
+  db_data:
+    driver: local
+
+configs:
+  db_init:
+    file: ./database/init.sql
+
+secrets:
+  db_password:
+    external: true
+    name: promptvault_db_password
