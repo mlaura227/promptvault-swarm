@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 let prompts = [];
 let loaded = false;
+const observedInstances = new Set();
 
 async function api(path, options = {}) {
   const response = await fetch(`/api/${path}`, { cache: "no-store", ...options });
@@ -10,6 +11,7 @@ async function api(path, options = {}) {
     const detail = typeof body.detail === "string" ? body.detail : `Request failed (${response.status}).`;
     throw new Error(detail);
   }
+  if (response.status === 204) return null;
   return response.json();
 }
 function message(id, text, error = false) {
@@ -25,6 +27,7 @@ function render() {
   const visible = prompts.filter((p) => (!category || p.category === category) &&
     `${p.name} ${p.content}`.toLowerCase().includes(query));
   $("count").textContent = `${visible.length} of ${prompts.length} prompts`;
+  const expanded = new Set([...$("list").querySelectorAll("details[open]")].map((el) => el.dataset.id));
   $("list").replaceChildren();
   if (!visible.length) {
     const empty = document.createElement("p");
@@ -35,8 +38,15 @@ function render() {
   for (const p of visible) {
     const card = document.createElement("details");
     card.className = "prompt";
+    card.dataset.id = String(p.id);
+    card.open = expanded.has(String(p.id));
     const title = document.createElement("summary");
-    title.textContent = p.name;
+    const name = document.createElement("span");
+    name.textContent = p.name;
+    const tag = document.createElement("span");
+    tag.className = "category-tag";
+    tag.textContent = p.category;
+    title.append(name, tag);
     const meta = document.createElement("p");
     meta.className = "meta";
     meta.textContent = `${p.category} · v${p.version} · ${new Date(p.created_at).toLocaleString()}`;
@@ -50,13 +60,42 @@ function render() {
       try { await navigator.clipboard.writeText(p.content); message("library-message", "Prompt copied."); }
       catch { message("library-message", "Clipboard unavailable. Select and copy the prompt text manually.", true); }
     });
-    card.append(title, meta, content, copy);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger small";
+    remove.textContent = "Delete prompt";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm(`Permanently delete "${p.name}"?`)) return;
+      remove.disabled = true;
+      try {
+        await api(`prompts/${p.id}`, { method: "DELETE" });
+        prompts = prompts.filter((item) => item.id !== p.id);
+        render();
+        message("library-message", "Prompt deleted.");
+      } catch (error) {
+        message("library-message", error.message, true);
+      } finally { remove.disabled = false; }
+    });
+    const actions = document.createElement("div");
+    actions.className = "prompt-actions";
+    actions.append(copy, remove);
+    card.append(title, meta, content, actions);
     $("list").append(card);
   }
 }
 async function probe() {
-  try { const data = await api("instance"); $("instance").textContent = data.instance; }
-  catch { $("instance").textContent = "Unavailable"; }
+  if ($("probe").disabled) return;
+  $("probe").disabled = true;
+  try {
+    const data = await api("instance");
+    $("instance").textContent = data.instance;
+    observedInstances.add(data.instance);
+    $("probe-time").textContent = `Last sample · ${new Date().toLocaleTimeString()}`;
+    $("observed").textContent = `Observed instances: ${observedInstances.size} · this page session`;
+  } catch {
+    $("instance").textContent = "Unavailable";
+    $("probe-time").textContent = "Probe failed";
+  } finally { $("probe").disabled = false; }
 }
 async function checkStatus() {
   try { await api("ready"); $("status").textContent = "API + database ready"; $("status").dataset.state = "ok"; }

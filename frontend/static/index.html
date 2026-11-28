@@ -8,15 +8,18 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header><div class="wrap top"><div><span class="eyebrow">AI ENGINEERING / PROMPT REGISTRY</span><h1>PromptVault<span>.</span></h1><p>Store, discover and reuse prompt templates.</p></div><div class="status" id="status" role="status">Checking API…</div></div></header>
+  <header class="hero"><div class="wrap">
+    <div class="brandbar"><div class="university"><img class="oe-logo" src="assets/oe.png" alt="Óbuda University"><span class="brand-divider"></span><img class="nik-logo" src="assets/nik.png" alt="NIK"><span class="faculty">Neumann János<br>Informatikai Kar</span></div><span class="course">CLOUD COMPUTING / 2026</span></div>
+    <div class="top"><div><span class="eyebrow">AI ENGINEERING / PROMPT REGISTRY</span><h1>PromptVault<span>.</span></h1><p>A workspace for reusable AI instructions.</p></div><div class="status" id="status" role="status">Checking API…</div></div>
+  </div></header>
   <main class="wrap">
     <section class="stats" aria-label="Registry statistics">
-      <div class="panel"><span>Total prompts</span><strong id="total">—</strong></div>
-      <div class="panel"><span>Categories in use</span><strong id="categories">—</strong></div>
-      <div class="panel"><span>Latest API instance</span><strong class="instance" id="instance">—</strong><button class="small secondary" id="probe" type="button">Probe instance</button></div>
+      <div class="panel metric"><span class="metric-icon">01 / LIBRARY</span><strong id="total">—</strong><span>Total prompts</span></div>
+      <div class="panel metric"><span class="metric-icon">02 / ORGANIZATION</span><strong id="categories">—</strong><span>Categories in use</span></div>
+      <div class="panel runtime"><div class="runtime-head"><span class="metric-icon">03 / SWARM RUNTIME</span><button class="small secondary" id="probe" type="button">↻ Probe instance</button></div><strong class="instance" id="instance">—</strong><span id="probe-time">No sample yet</span><div id="observed" class="observed" aria-live="polite">Observed instances: 0</div></div>
     </section>
     <div class="layout">
-      <section class="panel create"><h2>New prompt</h2><p class="muted">Save a reusable template. Use demo data only.</p>
+      <section class="panel create"><h2>New prompt</h2><p class="muted">Create a reusable instruction. Use synthetic demo data only.</p>
         <form id="create-form">
           <label for="name">Name</label><input id="name" name="name" required maxlength="100" placeholder="Python Code Reviewer">
           <div class="fields"><div><label for="category">Category</label><select id="category" name="category"><option>Coding</option><option>Data Science</option><option>NLP</option><option>Agents</option><option>Other</option></select></div><div><label for="version">Version</label><input id="version" name="version" required maxlength="20" value="1.0"></div></div>
@@ -30,6 +33,6 @@
       </section>
     </div>
   </main>
-  <footer class="wrap">PromptVault · Docker Swarm demonstration · No model execution</footer>
+  <footer class="wrap">PromptVault · Óbuda University / NIK · Cloud Computing project · No model execution</footer>
 </body>
 </html>

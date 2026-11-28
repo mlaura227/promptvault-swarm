@@ -53,6 +53,10 @@ jobs:
           curl --fail http://localhost:18080/ | grep -q PromptVault
           curl --fail -H 'Content-Type: application/json' -d '{"name":"CI smoke","category":"Coding","version":"1.0","content":"Review sample code."}' http://localhost:18080/api/prompts
           curl --fail http://localhost:18080/api/prompts | grep -q 'CI smoke'
+          id=$(curl --fail -sS -H 'Content-Type: application/json' -d '{"name":"CI delete","category":"Coding","version":"1.0","content":"Temporary record."}' http://localhost:18080/api/prompts | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE "http://localhost:18080/api/prompts/$id")" = 204
+          curl --fail -sS http://localhost:18080/api/prompts | python3 -c 'import json,sys; assert all(p["name"] != "CI delete" for p in json.load(sys.stdin))'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE "http://localhost:18080/api/prompts/$id")" = 404
       - if: failure()
         run: docker compose -f compose.smoke.yml logs
       - if: always()

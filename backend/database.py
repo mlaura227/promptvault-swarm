@@ -36,6 +36,13 @@ class PromptRepository:
                 (prompt.name, prompt.category, prompt.version, prompt.content),
             ).fetchone()
 
+    def delete(self, prompt_id: int) -> bool:
+        with connect() as conn:
+            row = conn.execute(
+                "DELETE FROM prompts WHERE id = %s RETURNING id", (prompt_id,)
+            ).fetchone()
+            return row is not None
+
     def ping(self):
         with connect() as conn:
             conn.execute("SELECT 1 FROM prompts LIMIT 1")
