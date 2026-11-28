@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+# Local artifacts
+.DS_Store
+Thumbs.db
+*.log
+
+# Test and lint artifacts
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/

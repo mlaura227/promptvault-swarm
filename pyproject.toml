@@ -1,0 +1,9 @@
+[project]
+name = "promptvault-swarm"
+version = "0.1.0"
+description = "Containerized LLM prompt registry with Docker Swarm"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[tool.uv]
+package = false
