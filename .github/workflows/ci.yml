@@ -1,0 +1,82 @@
+name: PromptVault CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv python install 3.13
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv python install 3.13
+      - run: uv sync --locked
+      - run: uv run pytest --cov=backend --cov-report=term-missing
+  dependency-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv python install 3.13
+      - run: uv lock --check
+  docker-build:
+    runs-on: ubuntu-latest
+    env:
+      SMOKE_DB_PASSWORD: ci-ephemeral-test-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f backend/Dockerfile -t promptvault-backend:0.1.0 .
+      - run: docker build -t promptvault-frontend:0.1.0 frontend
+      - run: docker compose -f compose.smoke.yml up -d
+      - name: Smoke test through Nginx
+        run: |
+          curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://localhost:18080/api/ready
+          curl --fail http://localhost:18080/ | grep -q PromptVault
+          curl --fail -H 'Content-Type: application/json' -d '{"name":"CI smoke","category":"Coding","version":"1.0","content":"Review sample code."}' http://localhost:18080/api/prompts
+          curl --fail http://localhost:18080/api/prompts | grep -q 'CI smoke'
+      - if: failure()
+        run: docker compose -f compose.smoke.yml logs
+      - if: always()
+        run: docker compose -f compose.smoke.yml down -v
+  publish-images:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [python-quality, python-tests, dependency-check, docker-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and publish commit-tagged images
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          backend="ghcr.io/$owner/promptvault-backend:$GITHUB_SHA"
+          frontend="ghcr.io/$owner/promptvault-frontend:$GITHUB_SHA"
+          docker build -f backend/Dockerfile --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$backend" .
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$frontend" frontend
+          docker push "$backend"
+          docker push "$frontend"
+          printf 'Backend: `%s`\n\nFrontend: `%s`\n' "$backend" "$frontend" >> "$GITHUB_STEP_SUMMARY"
