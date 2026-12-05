@@ -140,6 +140,122 @@ Lokális felület: [http://localhost:18080](http://localhost:18080).
 
 Új alkalmazásverzióhoz a sikeresen publikált commit image-tagjeit kell átvezetni a `stack.yml` két alkalmazásszolgáltatásánál, majd ismét futtatni a `docker stack deploy` parancsot. A meglévő adatbázis-volume és secret változatlanul megőrzendő.
 
+### 5.3. Docker Swarm stack konfiguráció (stack.yml)
+
+A teljes telepítési konfiguráció a repository gyökérkönyvtárában található [`stack.yml`](./stack.yml) fájlban érhető el. A YAML-konfiguráció deklaratív módon határozza meg a három együttműködő szolgáltatást, a konténerképek verzióit, a replikaszámokat, az overlay hálózatokat, a tartós adattárolást, a titokkezelést és az automatikus helyreállítási szabályokat.
+
+```yaml
+version: "3.8"
+
+services:
+  frontend:
+    image: ghcr.io/mlaura227/promptvault-frontend:147dd40a5841c96ebbc8b3bc8e63700e919d0e8d
+    ports:
+      - target: 80
+        published: 18080
+        protocol: tcp
+        mode: ingress
+    networks: [web]
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  backend:
+    image: ghcr.io/mlaura227/promptvault-backend:147dd40a5841c96ebbc8b3bc8e63700e919d0e8d
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: promptvault
+      DB_USER: promptvault
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - source: db_password
+        target: db_password
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+    networks: [web, data]
+    deploy:
+      replicas: 2
+      endpoint_mode: vip
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: promptvault
+      POSTGRES_USER: promptvault
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - source: db_password
+        target: db_password
+    configs:
+      - source: db_init
+        target: /docker-entrypoint-initdb.d/init.sql
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "promptvault", "-d", "promptvault"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.labels.promptvault_db == true]
+      update_config:
+        order: stop-first
+      restart_policy:
+        condition: any
+        delay: 5s
+
+networks:
+  web:
+    driver: overlay
+  data:
+    driver: overlay
+    internal: true
+
+volumes:
+  db_data:
+    driver: local
+
+configs:
+  db_init:
+    file: ./database/init.sql
+
+secrets:
+  db_password:
+    external: true
+    name: promptvault_db_password
+```
+
+A konfiguráció főbb elemei:
+
+| Konfigurációs elem | Szerepe |
+| --- | --- |
+| `services` | A három együttműködő alkalmazásszolgáltatás definiálása |
+| `image` | Verziórögzített, reprodukálható konténerképek |
+| `ports` | Kizárólag a frontend portjának publikálása |
+| `replicas` | A szolgáltatások kívánt példányszámának meghatározása |
+| `endpoint_mode: vip` | Virtuális IP-címen alapuló szolgáltatáselérés és terheléselosztás |
+| `restart_policy` | Kieső konténerek automatikus pótlása |
+| `healthcheck` | Az adatbázis működőképességének ellenőrzése |
+| `placement` | Az adatbázis kijelölt tárolási node-hoz rendelése |
+| `update_config` | Az adatbázis frissítési sorrendjének meghatározása |
+| `networks` | Overlay hálózatok és hálózati izoláció |
+| `volumes` | Tartós PostgreSQL-adattárolás |
+| `configs` | Az adatbázis-inicializáló SQL-fájl átadása |
+| `secrets` | Az adatbázis-jelszó biztonságos átadása |
+
+A frontend és a backend healthcheckjeit a saját Dockerfile-ok tartalmazzák, míg a PostgreSQL healthcheckje közvetlenül a stackfájlban szerepel. A konfiguráció nem tartalmaz tényleges jelszavakat vagy egyéb érzékeny hitelesítő adatokat.
+
 ## 6. Tesztelés
 
 ### 6.1. Python és kódminőség
